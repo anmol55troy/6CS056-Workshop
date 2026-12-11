@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -28,6 +29,20 @@ class CourseController extends Controller
             ->paginate(10);
 
         return view('courses.index', compact('courses'));
+    }
+
+    public function search(Request $request): JsonResponse
+    {
+        $data = $request->validate(['search' => 'nullable|string|max:255']);
+        $search = addcslashes($data['search'] ?? '', '%_\\');
+
+        $user = $request->user();
+        $courses = ($user->isAdmin() ? Course::query() : $user->courses())
+            ->where('name', 'like', "%{$search}%")
+            ->latest()
+            ->get(['id', 'name', 'duration', 'fee', 'difficulty', 'is_active']);
+
+        return response()->json($courses);
     }
 
     public function create()
