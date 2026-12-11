@@ -3,11 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Student;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
+    private const PER_PAGE = 10;
+
     private function rules(?int $id = null): array
     {
         return [
@@ -19,10 +23,36 @@ class StudentController extends Controller
         ];
     }
 
-    public function index()
+    public function index(): View
     {
-        $students = Student::latest()->paginate(10);
-        return view('students.index', compact('students'));
+        return view('students.index');
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'search' => 'nullable|string|max:255',
+            'page' => 'nullable|integer|min:1',
+        ]);
+        $search = addcslashes($data['search'] ?? '', '%_\\');
+
+        $query = Student::query()
+            ->when($search !== '', fn ($query) => $query->whereAny(['name', 'email', 'phone'], 'like', "%{$search}%"));
+
+        $lastPage = max(1, (int) ceil($query->count() / self::PER_PAGE));
+        $currentPage = min((int) ($data['page'] ?? 1), $lastPage);
+
+        $students = $query->latest()
+            ->latest('id')
+            ->skip(($currentPage - 1) * self::PER_PAGE)
+            ->take(self::PER_PAGE)
+            ->get(['id', 'name', 'email', 'phone', 'date_of_birth']);
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => $currentPage,
+            'last_page' => $lastPage,
+        ]);
     }
 
     public function create()
@@ -63,6 +93,6 @@ class StudentController extends Controller
         $student->delete();
 
         return redirect()->route('students.index')
-            ->with('with', 'Student deleted successfully.');
+            ->with('success', 'Student deleted successfully.');
     }
 }
