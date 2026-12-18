@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* The site is light only: apply dark: styles only inside a .dark element. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 

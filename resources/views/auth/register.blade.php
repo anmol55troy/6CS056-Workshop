@@ -1,45 +1,25 @@
-@extends('layouts.app')
+@extends('components.layouts.app')
 
 @section('title', 'Register')
 
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <h1 class="h3 mb-3">Register</h1>
-
+    <div class="flex items-center md:min-h-[65vh]">
+        <x-form-panel title="Register" width="max-w-md">
             <form action="{{ route('register.submit') }}" method="POST">
                 @csrf
-                <div class="mb-3">
-                    <label for="name" class="form-label">Full name</label>
-                    <input type="text" id="name" name="name" value="{{ old('name') }}"
-                        class="form-control @error('name') is-invalid @enderror">
-                    @error('name')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
+                <div class="space-y-5">
+                    <x-form-input name="name" label="Full name" />
+                    <x-form-input name="email" label="Email" type="email" />
+                    <x-form-input name="password" label="Password" type="password" />
+                    <x-form-input name="password_confirmation" label="Confirm password" type="password" />
                 </div>
-                <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}"
-                        class="form-control @error('email') is-invalid @enderror">
-                    @error('email')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" id="password" name="password"
-                        class="form-control @error('password') is-invalid @enderror">
-                    @error('password')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="mb-3">
-                    <label for="password_confirmation" class="form-label">Confirm password</label>
-                    <input type="password" id="password_confirmation" name="password_confirmation" class="form-control">
-                </div>
-                <button type="submit" class="btn btn-primary">Register</button>
-                <a href="{{ route('login') }}" class="btn btn-link">Already have an account?</a>
+                <x-button class="mt-6 w-full">Register</x-button>
             </form>
-        </div>
+
+            <div class="mt-4 text-center text-sm text-gray-600">
+                Already have an account?
+                <a href="{{ route('login') }}" class="inline-block py-3 font-medium text-blue-600 no-underline hover:text-blue-800 hover:underline">Login</a>
+            </div>
+        </x-form-panel>
     </div>
 @endsection
