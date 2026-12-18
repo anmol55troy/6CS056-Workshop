@@ -1,37 +1,27 @@
-@extends('layouts.app')
+@extends('components.layouts.app')
 
 @section('title', 'Login')
 
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <h1 class="h3 mb-3">Login</h1>
-
+    <div class="flex items-center md:min-h-[65vh]">
+        <x-form-panel title="Login" width="max-w-md">
             <form action="{{ route('login.submit') }}" method="POST">
                 @csrf
-                <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}"
-                        class="form-control @error('email') is-invalid @enderror">
-                    @error('email')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
+                <div class="space-y-5">
+                    <x-form-input name="email" label="Email" type="email" />
+                    <x-form-input name="password" label="Password" type="password" />
                 </div>
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" id="password" name="password"
-                        class="form-control @error('password') is-invalid @enderror">
-                    @error('password')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="form-check mb-3">
-                    <input type="checkbox" id="remember" name="remember" class="form-check-input">
-                    <label for="remember" class="form-check-label">Remember me</label>
-                </div>
-                <button type="submit" class="btn btn-primary">Login</button>
-                <a href="{{ route('register') }}" class="btn btn-link">Create an account</a>
+                <label for="remember" class="mt-5 flex items-center gap-2 text-gray-700">
+                    <input type="checkbox" id="remember" name="remember" class="size-4 accent-blue-600">
+                    Remember me
+                </label>
+                <x-button class="mt-6 w-full">Login</x-button>
             </form>
-        </div>
+
+            <div class="mt-4 text-center text-sm text-gray-600">
+                Don't have an account?
+                <a href="{{ route('register') }}" class="inline-block py-3 font-medium text-blue-600 no-underline hover:text-blue-800 hover:underline">Create an account</a>
+            </div>
+        </x-form-panel>
     </div>
 @endsection

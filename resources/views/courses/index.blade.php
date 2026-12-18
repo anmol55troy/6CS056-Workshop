@@ -1,68 +1,73 @@
-@extends('layouts.app')
+@extends('components.layouts.app')
 
 @section('title', 'Courses')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Courses</h1>
-        <a href="{{ route('courses.create') }}" class="btn btn-primary">+ Add Course</a>
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="mb-1 text-2xl font-bold text-gray-900">Courses</h1>
+            <div class="text-sm text-gray-600">View, search and manage the courses on offer.</div>
+        </div>
+        <x-button :href="route('courses.create')">+ Add Course</x-button>
     </div>
 
-    <div class="mb-3">
-        <label for="course-search" class="form-label">Search Courses</label>
-        <input type="search" id="course-search" class="form-control" maxlength="255"
-            placeholder="Search by course name...">
-    </div>
+    <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div class="p-4 sm:p-6">
+            <label for="course-search" class="mb-1 block text-sm font-medium text-gray-700">Search Courses</label>
+            <input type="search" id="course-search" class="block w-full min-h-11 rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none" maxlength="255"
+                placeholder="Search by course name...">
+        </div>
 
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Name</th>
-                    <th>Duration</th>
-                    <th>Fee</th>
-                    <th>Difficulty</th>
-                    <th>Status</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody id="course-results">
-                @forelse ($courses as $course)
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[800px] text-left text-sm text-gray-700">
+                <thead class="bg-gray-100 text-gray-600">
                     <tr>
-                        <td>{{ $course->id }}</td>
-                        <td>{{ $course->name }}</td>
-                        <td>{{ $course->duration }} wks</td>
-                        <td>{{ number_format($course->fee, 2) }}</td>
-                        <td>{{ $course->difficulty }}</td>
-                        <td>
-                            <span class="badge {{ $course->is_active ? 'bg-success' : 'bg-secondary' }}">
-                                {{ $course->is_active ? 'Active' : 'Inactive' }}
-                            </span>
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <a href="{{ route('courses.show', $course) }}" class="btn btn-sm btn-info">View</a>
-                            <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-warning">Edit</a>
-                            
-                            <form action="{{ route('courses.destroy', $course) }}" method="POST"
-                                class="d-inline"
-                                onsubmit="return confirm('Delete this course?');">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-sm btn-danger">Delete</button>
-                            </form>
-                        </td>
+                        <th class="px-4 py-3 font-semibold whitespace-nowrap">#</th>
+                        <th class="px-4 py-3 font-semibold whitespace-nowrap">Name</th>
+                        <th class="px-4 py-3 font-semibold whitespace-nowrap">Duration</th>
+                        <th class="px-4 py-3 font-semibold whitespace-nowrap">Fee</th>
+                        <th class="px-4 py-3 font-semibold whitespace-nowrap">Difficulty</th>
+                        <th class="px-4 py-3 font-semibold whitespace-nowrap">Status</th>
+                        <th class="px-4 py-3 text-right font-semibold whitespace-nowrap">Actions</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="text-center text-muted">No courses found.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody id="course-results">
+                    @forelse ($courses as $course)
+                        <tr class="border-b border-gray-200 hover:bg-gray-50">
+                            <td class="px-4 py-3 whitespace-nowrap">{{ $course->id }}</td>
+                            <td class="px-4 py-3 min-w-48 font-medium wrap-anywhere text-gray-900">{{ $course->name }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">{{ $course->duration }} wks</td>
+                            <td class="px-4 py-3 whitespace-nowrap">{{ number_format($course->fee, 2) }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">{{ $course->difficulty }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="inline-block rounded-full px-2 py-1 text-xs font-medium {{ $course->is_active ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700' }}">
+                                    {{ $course->is_active ? 'Active' : 'Inactive' }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <div class="flex justify-end gap-2">
+                                    <x-button :href="route('courses.show', $course)" variant="secondary" size="sm">View</x-button>
+                                    <x-button :href="route('courses.edit', $course)" size="sm">Edit</x-button>
+                                    <form action="{{ route('courses.destroy', $course) }}" method="POST"
+                                        onsubmit="return confirm('Delete this course?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-button variant="danger" size="sm">Delete</x-button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-4 py-8 text-center text-gray-500">No courses found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <div id="course-pagination">
+    <div id="course-pagination" class="mt-6 overflow-x-auto">
         {{ $courses->links() }}
     </div>
 
@@ -115,7 +120,7 @@
         }
 
         function courseMessageRow(message) {
-            return `<tr><td colspan="7" class="text-center text-muted">${message}</td></tr>`;
+            return `<tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">${message}</td></tr>`;
         }
 
         function buildTableRow(course) {
@@ -127,26 +132,28 @@
             });
 
             return `
-                <tr>
-                    <td>${course.id}</td>
-                    <td>${escapeHtml(course.name)}</td>
-                    <td>${course.duration} wks</td>
-                    <td>${fee}</td>
-                    <td>${escapeHtml(course.difficulty)}</td>
-                    <td>
-                        <span class="badge ${course.is_active ? 'bg-success' : 'bg-secondary'}">
+                <tr class="border-b border-gray-200 hover:bg-gray-50">
+                    <td class="px-4 py-3 whitespace-nowrap">${course.id}</td>
+                    <td class="px-4 py-3 min-w-48 font-medium wrap-anywhere text-gray-900">${escapeHtml(course.name)}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">${course.duration} wks</td>
+                    <td class="px-4 py-3 whitespace-nowrap">${fee}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(course.difficulty)}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="inline-block rounded-full px-2 py-1 text-xs font-medium ${course.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700'}">
                             ${course.is_active ? 'Active' : 'Inactive'}
                         </span>
                     </td>
-                    <td class="text-end text-nowrap">
-                        <a href="${url}" class="btn btn-sm btn-info">View</a>
-                        <a href="${url}/edit" class="btn btn-sm btn-warning">Edit</a>
-                        <form action="${url}" method="POST" class="d-inline"
-                            onsubmit="return confirm('Delete this course?');">
-                            <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
-                            <input type="hidden" name="_method" value="DELETE">
-                            <button class="btn btn-sm btn-danger">Delete</button>
-                        </form>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                        <div class="flex justify-end gap-2">
+                            <x-button href="${url}" variant="secondary" size="sm">View</x-button>
+                            <x-button href="${url}/edit" size="sm">Edit</x-button>
+                            <form action="${url}" method="POST"
+                                onsubmit="return confirm('Delete this course?');">
+                                <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <x-button variant="danger" size="sm">Delete</x-button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             `;

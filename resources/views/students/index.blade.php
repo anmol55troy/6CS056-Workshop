@@ -1,41 +1,46 @@
-@extends('layouts.app')
+@extends('components.layouts.app')
 
 @section('title', 'Students')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Students</h1>
-        <a href="{{ route('students.create') }}" class="btn btn-primary">+ Add Student</a>
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="mb-1 text-2xl font-bold text-gray-900">Students</h1>
+            <div class="text-sm text-gray-600">View, search and manage student records.</div>
+        </div>
+        <x-button :href="route('students.create')">+ Add Student</x-button>
     </div>
 
-    <div class="mb-3">
-        <label for="student-search" class="form-label">Search Students</label>
-        <input type="search" id="student-search" class="form-control" maxlength="255"
-            placeholder="Search students...">
+    <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div class="p-4 sm:p-6">
+            <label for="student-search" class="mb-1 block text-sm font-medium text-gray-700">Search Students</label>
+            <input type="search" id="student-search" class="block w-full min-h-11 rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none" maxlength="255"
+                placeholder="Search students...">
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[800px] text-left text-sm text-gray-700">
+                <thead class="bg-gray-100 text-gray-600">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold whitespace-nowrap">#</th>
+                        <th class="px-4 py-3 font-semibold whitespace-nowrap">Name</th>
+                        <th class="px-4 py-3 font-semibold whitespace-nowrap">Email</th>
+                        <th class="px-4 py-3 font-semibold whitespace-nowrap">Phone</th>
+                        <th class="px-4 py-3 font-semibold whitespace-nowrap">Date of birth</th>
+                        <th class="px-4 py-3 text-right font-semibold whitespace-nowrap">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table-body">
+                    {{-- Students are loaded using the Fetch API --}}
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Date of birth</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody id="student-table-body">
-                {{-- Students are loaded using the Fetch API --}}
-            </tbody>
-        </table>
-    </div>
-
-    <div id="student-pagination" class="d-flex justify-content-center align-items-center gap-3">
-        <button type="button" id="student-previous" class="btn btn-outline-secondary" disabled>Previous</button>
+    <div id="student-pagination" class="mt-6 flex items-center justify-center gap-3">
+        <x-button type="button" id="student-previous" disabled variant="secondary">Previous</x-button>
         <span id="student-page">Page 1</span>
-        <button type="button" id="student-next" class="btn btn-outline-secondary" disabled>Next</button>
+        <x-button type="button" id="student-next" disabled variant="secondary">Next</x-button>
     </div>
 
     <script>
@@ -79,7 +84,7 @@
         }
 
         function studentMessageRow(message) {
-            return `<tr><td colspan="6" class="text-center text-muted">${message}</td></tr>`;
+            return `<tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">${message}</td></tr>`;
         }
 
         function formatDate(value) {
@@ -102,21 +107,23 @@
                 const url = `{{ route('students.index', [], false) }}/${student.id}`;
 
                 return `
-                    <tr>
-                        <td>${student.id}</td>
-                        <td>${escapeHtml(student.name)}</td>
-                        <td>${escapeHtml(student.email)}</td>
-                        <td>${escapeHtml(student.phone)}</td>
-                        <td>${formatDate(student.date_of_birth)}</td>
-                        <td class="text-end text-nowrap">
-                            <a href="${url}" class="btn btn-sm btn-info">View</a>
-                            <a href="${url}/edit" class="btn btn-sm btn-warning">Edit</a>
-                            <form action="${url}" method="POST" class="d-inline"
-                                onsubmit="return confirm('Delete this student?');">
-                                <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
-                                <input type="hidden" name="_method" value="DELETE">
-                                <button class="btn btn-sm btn-danger">Delete</button>
-                            </form>
+                    <tr class="border-b border-gray-200 hover:bg-gray-50">
+                        <td class="px-4 py-3 whitespace-nowrap">${student.id}</td>
+                        <td class="px-4 py-3 min-w-48 font-medium wrap-anywhere text-gray-900">${escapeHtml(student.name)}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(student.email)}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${escapeHtml(student.phone)}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${formatDate(student.date_of_birth)}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <div class="flex justify-end gap-2">
+                                <x-button href="${url}" variant="secondary" size="sm">View</x-button>
+                                <x-button href="${url}/edit" size="sm">Edit</x-button>
+                                <form action="${url}" method="POST"
+                                    onsubmit="return confirm('Delete this student?');">
+                                    <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <x-button variant="danger" size="sm">Delete</x-button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 `;
